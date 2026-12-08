@@ -1,10 +1,17 @@
-Hafta 2 Güncellemeleri
+Hafta 3 - Bildirim Sistemi ve Mimari Sorular
 
-- Hafta 1'deki `Cihaz` sınıfı Hafta 2'de nasıl değişti?
-  Birinci haftada doğrudan nesne üretilebilen somut `Cihaz` sınıfı, ikinci haftada tüm cihazların ortak özelliklerini (`Kimlik`, `Ad`, `AcikMi`) ve davranışlarını (`Ac()`, `Kapat()`) barındıran soyut (`abstract`) bir temel sınıfa dönüştürüldü. `CihazTuru` enum'ı yerine kalıtım kullanıldı ve her cihazın kendi bilgisini yazdırması için `BilgileriGoster()` metodu soyut hale getirildi.
+CihazYoneticisi neden oluşturuldu?
+Hafta 2'de `Program` sınıfı hem kullanıcı menüsünü yönetiyor hem de cihaz listesini tutup açma, kapatma, ekleme ve ayarlama gibi iş mantığı işlemlerini yapıyordu. `CihazYoneticisi` sınıfı, cihaz yönetim sorumluluğunu kullanıcı arayüzünden (menüden) ayırmak ve kodun bakımını kolaylaştırmak için oluşturuldu.
 
-- Neden `Lamba`, `Klima` ve `GuvenlikSistemi` ayrı sınıflara ayrıldı?
-  Her cihaz türünün kendine özgü özellikleri ve doğrulama kuralları (lambada 1-100 arası `Parlaklik`, klimada 16-30 °C arası `HedefSicaklik`) ortaya çıktığı için tek bir `Cihaz` sınıfı bu sorumlulukları temiz biçimde taşıyamazdı. Ayrı sınıflara bölünerek hem gereksiz alanların (örneğin güvenlik sisteminde sıcaklık alanı) önüne geçildi hem de her sınıfın kendi davranışını yönetmesi sağlandı.
+CihazYoneticisi neden doğrudan KonsolBildirimServisi'ne bağlı değildir?
+Doğrudan `KonsolBildirimServisi` sınıfına bağlı olsaydı, ileride SMS veya e-posta gibi yeni bir bildirim yöntemi eklendiğinde `CihazYoneticisi` kodunun değiştirilmesi gerekirdi. Bunun yerine `IBildirimServisi` arayüzüne bağlı kalarak somut sınıflara olan sıkı bağımlılık (tight coupling) ortadan kaldırıldı.
 
-- `IAyarlanabilir` neden yalnızca `Lamba` ve `Klima` sınıflarında kullanıldı?
-  Güvenlik sistemi yalnızca açılıp kapatılabilen bir cihazdır; herhangi bir sayısal ayar parametresine sahip değildir. `IAyarlanabilir` arayüzü sadece ayarlama yeteneği olan `Lamba` ve `Klima` sınıflarına uygulanarak yetenek ayrımı netleştirildi ve menüde güvenlik sistemi seçildiğinde cihazın ayarlanabilir olmadığı güvenli bir şekilde denetlenebildi.
+Bildirim servisi neden constructor üzerinden verilmektedir?
+Bağımlılık Enjeksiyonu (Dependency Injection) uygulamak için bildirim servisi constructor üzerinden dışarıdan verilmektedir. Bu sayede `CihazYoneticisi`, hangi bildirim servisinin kullanılacağını bilmek veya nesnesini kendi içinde `new` ile oluşturmak zorunda kalmaz; sisteme farklı bir `IBildirimServisi` implementasyonu kolayca takılabilir.
+
+Kullanılan SOLID Prensipleri ve Kullanım Amaçları
+Tek Sorumluluk Prensibi (SRP): `Program` sadece menüyü, `CihazYoneticisi` cihaz işlemlerini, `KonsolBildirimServisi` bildirim göndermeyi, cihaz sınıfları (`Lamba`, `Klima`, `GuvenlikSistemi`) ise yalnızca kendi durum ve davranışlarını yönetir.
+Açık/Kapalı Prensibi (OCP): Sisteme yeni bir cihaz türü veya yeni bir bildirim kanalı (ör. `SmsBildirimServisi`) eklendiğinde mevcut `CihazYoneticisi` kodunu değiştirmeden sistem genişletilebilir.
+Liskov Yerine Geçme Prensibi (LSP): `Cihaz` soyut sınıfından türeyen tüm alt sınıflar (`Lamba`, `Klima`, `GuvenlikSistemi`), `List<Cihaz>` içinde temel sınıfın yerine sorunsuzca kullanılabilir.
+Arayüz Ayrımı Prensibi (ISP): `IAyarlanabilir` arayüzü yalnızca ayarlanabilen cihazlara (`Lamba`, `Klima`) uygulanmıştır; `GuvenlikSistemi` kullanmadığı bir metodu uygulamaya zorlanmaz.
+Bağımlılıkların Tersine Çevrilmesi Prensibi (DIP): Üst seviye `CihazYoneticisi` sınıfı, alt seviye `KonsolBildirimServisi` sınıfına değil, `IBildirimServisi` soyutlamasına bağımlıdır.
