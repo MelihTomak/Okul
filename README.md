@@ -1,17 +1,28 @@
-Hafta 3 - Bildirim Sistemi ve Mimari Sorular
+Akıllı Ev Simülatörü — Final Sürüm (v1.0)
 
-CihazYoneticisi neden oluşturuldu?
-Hafta 2'de `Program` sınıfı hem kullanıcı menüsünü yönetiyor hem de cihaz listesini tutup açma, kapatma, ekleme ve ayarlama gibi iş mantığı işlemlerini yapıyordu. `CihazYoneticisi` sınıfı, cihaz yönetim sorumluluğunu kullanıcı arayüzünden (menüden) ayırmak ve kodun bakımını kolaylaştırmak için oluşturuldu.
+Projenin Amacı
+C# ile Nesne Yönelimli Programlama (OOP) ve SOLID prensipleri kullanılarak geliştirilen Akıllı Ev Simülatörü'nün final sürümüdür. İlk üç haftada kurulan cihaz yönetimi (`CihazYoneticisi`) ve bildirim (`IBildirimServisi`) altyapısının üzerine **4. haftada otomasyon senaryoları, kalıcı dosya kaydı, kapsamlı hata yönetimi ve detaylı kod içi dokümantasyon** eklenerek sistem tamamlanmıştır.
 
-CihazYoneticisi neden doğrudan KonsolBildirimServisi'ne bağlı değildir?
-Doğrudan `KonsolBildirimServisi` sınıfına bağlı olsaydı, ileride SMS veya e-posta gibi yeni bir bildirim yöntemi eklendiğinde `CihazYoneticisi` kodunun değiştirilmesi gerekirdi. Bunun yerine `IBildirimServisi` arayüzüne bağlı kalarak somut sınıflara olan sıkı bağımlılık (tight coupling) ortadan kaldırıldı.
+4. Haftada Eklenen Yenilikler ve Temel Özellikler
+3. haftadaki cihaz ekleme, listeleme, açma, kapatma, ayarlama ve konsol bildirimi özelliklerinin üzerine bu final sürümde şunlar eklenmiştir:
 
-Bildirim servisi neden constructor üzerinden verilmektedir?
-Bağımlılık Enjeksiyonu (Dependency Injection) uygulamak için bildirim servisi constructor üzerinden dışarıdan verilmektedir. Bu sayede `CihazYoneticisi`, hangi bildirim servisinin kullanılacağını bilmek veya nesnesini kendi içinde `new` ile oluşturmak zorunda kalmaz; sisteme farklı bir `IBildirimServisi` implementasyonu kolayca takılabilir.
+- Otomasyon Senaryoları (`ISenaryo`):** Birden fazla cihazı tek komutla yönetebilmek için `EvdenCikisSenaryosu` (lambalar ve klimalar kapalı, güvenlik sistemi açık) ve `GeceSenaryosu` (lambalar kapalı, klima 22 °C açık, güvenlik sistemi açık) eklendi.
+- Kalıcı İşlem Geçmişi (`DosyaKayitServisi`):** Cihaz ekleme, açma, kapatma, ayarlama ve senaryo çalıştırma işlemleri tarih-saat damgasıyla `islem_gecmisi.txt` dosyasına kaydedilir. Kayıtlar mevcut dosyanın sonuna eklendiği için program yeniden başlatıldığında önceki geçmiş silinmez.
+- **Yeni Menü Seçenekleri:** Ana menüye `6 - Senaryo Calistir` ve `7 - Islem Gecmisini Goster` seçenekleri eklendi.
+- **Gelişmiş Hata Yönetimi:** `islem_gecmisi.txt` henüz mevcut değilken programın çökmeden kullanıcıyı bilgilendirmesi sağlandı. Ayrıca geçersiz senaryo seçimi, geçersiz menü seçimi, boş cihaz adı, olmayan/tekrarlayan kimlik, kapalı veya ayarlanamayan cihazı ayarlama ve sayısal olmayan girişler güvenli biçimde kontrol altına alındı.
+- **Detaylı Kod İçi Açıklamalar:** Kodun okunabilirliğini ve mimarinin anlaşılırlığını artırmak için tüm arayüz, servis, model, senaryo, yönetici ve menü bölümlerine kapsamlı `/* ... */` yorum blokları eklendi.
 
-Kullanılan SOLID Prensipleri ve Kullanım Amaçları
-Tek Sorumluluk Prensibi (SRP): `Program` sadece menüyü, `CihazYoneticisi` cihaz işlemlerini, `KonsolBildirimServisi` bildirim göndermeyi, cihaz sınıfları (`Lamba`, `Klima`, `GuvenlikSistemi`) ise yalnızca kendi durum ve davranışlarını yönetir.
-Açık/Kapalı Prensibi (OCP): Sisteme yeni bir cihaz türü veya yeni bir bildirim kanalı (ör. `SmsBildirimServisi`) eklendiğinde mevcut `CihazYoneticisi` kodunu değiştirmeden sistem genişletilebilir.
-Liskov Yerine Geçme Prensibi (LSP): `Cihaz` soyut sınıfından türeyen tüm alt sınıflar (`Lamba`, `Klima`, `GuvenlikSistemi`), `List<Cihaz>` içinde temel sınıfın yerine sorunsuzca kullanılabilir.
-Arayüz Ayrımı Prensibi (ISP): `IAyarlanabilir` arayüzü yalnızca ayarlanabilen cihazlara (`Lamba`, `Klima`) uygulanmıştır; `GuvenlikSistemi` kullanmadığı bir metodu uygulamaya zorlanmaz.
-Bağımlılıkların Tersine Çevrilmesi Prensibi (DIP): Üst seviye `CihazYoneticisi` sınıfı, alt seviye `KonsolBildirimServisi` sınıfına değil, `IBildirimServisi` soyutlamasına bağımlıdır.
+Kullanılan OOP Kavramları
+- Çok Biçimlilik (Polymorphism):** `Program` ve `CihazYoneticisi`, hangi senaryonun çalıştırıldığını bilmeden tüm senaryoları ortak `ISenaryo` arayüzü üzerinden çalıştırır; cihazlar kendi durumlarını `BilgileriGoster()` metodunu `override` ederek gösterir.
+- Soyutlama (Abstraction):** 3. haftadaki `Cihaz`, `IAyarlanabilir` ve `IBildirimServisi` yapılarına ek olarak `ISenaryo` ve `IKayitServisi` arayüzleri eklendi.
+- Kalıtım (Inheritance) ve Kapsülleme (Encapsulation):** `Lamba`, `Klima` ve `GuvenlikSistemi` sınıfları `Cihaz` temel sınıfından türetilmiş olup, geçersiz parlaklık/sıcaklık girişlerinde önceki değerleri korur.
+
+Kullanılan SOLID Prensipleri
+- Single Responsibility (SRP):** Dosya yazma ve okuma işlemleri cihaz sınıflarının içine alınmadan ayrı bir `DosyaKayitServisi` sınıfında toplandı; her senaryo kendi sınıfında tanımlandı.
+- Open/Closed (OCP):** Yeni bir otomasyon senaryosu eklemek için `CihazYoneticisi` veya menü akışını değiştirmeden `ISenaryo` arayüzünü uygulayan yeni bir sınıf eklemek yeterlidir.
+- Interface Segregation (ISP):** Ayarlanabilir olmayan `GuvenlikSistemi` sınıfı `IAyarlanabilir` arayüzünü uygulamaya zorlanmamıştır.
+- Dependency Inversion (DIP):** `CihazYoneticisi`, `IBildirimServisi` ile birlikte yeni eklenen `IKayitServisi` bağımlılığını da constructor üzerinden (Dependency Injection) soyut arayüz olarak alır.
+
+Programın Nasıl Çalıştırılacağı
+- Terminal / CLI ile:** Proje klasöründe `dotnet run` komutunu çalıştırınız.
+- Visual Studio / IDE ile:** `.sln` veya `.csproj` dosyasını açıp **Run (F5)** ile uygulamayı başlatınız.
